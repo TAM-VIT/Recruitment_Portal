@@ -19,6 +19,9 @@ export async function sendBookingConfirmation(
   student: { name: string; email: string },
   slot: { startTime: Date; meetingLink: string | null }
 ) {
+  // Optional switch: set SEND_BOOKING_EMAILS=false to skip these emails (e.g. to save the daily email quota).
+  // Candidates still see their slot and meeting link on the website.
+  if (process.env.SEND_BOOKING_EMAILS === "false") return;
   try {
     let sent: boolean;
     if (isWebLink(slot.meetingLink)) {

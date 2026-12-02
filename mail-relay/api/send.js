@@ -4,10 +4,13 @@
 //
 // Environment variables (set in Vercel):
 //   MAIL_RELAY_KEY            long random secret; the caller sends it in the x-relay-key header
-//   EMAIL_USER                the Gmail account that sends the mail
-//   EMAIL_APP_PASSWORD        that account's 16-letter Google app password
-//   EMAIL_FROM                optional, e.g. "TAM Recruitment <tam@example.com>"
-//   EMAIL_REPLY_TO            optional
+//   EMAIL_USER, EMAIL_APP_PASSWORD            the first Gmail sender (its 16-letter Google app password)
+//   EMAIL_USER_2, EMAIL_APP_PASSWORD_2        optional extra senders, up to _5
+//                                             Each Gmail account has a daily sending limit, so more accounts = more room.
+//                                             Every request starts from a random sender, and if that one fails
+//                                             (limit reached, login problem, timeout) the next one is tried.
+//   EMAIL_FROM_NAME           optional display name, default "Club Recruitment Team"
+//   EMAIL_REPLY_TO            optional, default: the sending account
 //   ALLOWED_RECIPIENT_DOMAIN  optional, defaults to vitstudent.ac.in
 
 const crypto = require("crypto");
@@ -20,6 +23,7 @@ const MAX_TEXT = 20000;
 const MAX_HTML = 100000;
 const MAX_ATTACHMENTS = 3;
 const MAX_ATTACHMENT_B64 = 400000; // ~300 KB of file data
+const SUFFIXES = ["", "_2", "_3", "_4", "_5"];
 
 function keyMatches(received, expected) {
   if (typeof received !== "string" || !expected) return false;
@@ -28,15 +32,34 @@ function keyMatches(received, expected) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-let transporter;
-function getTransporter() {
-  if (!transporter) {
-    transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_APP_PASSWORD },
-    });
+function loadAccounts() {
+  const accounts = [];
+  for (const s of SUFFIXES) {
+    const user = process.env["EMAIL_USER" + s];
+    const pass = process.env["EMAIL_APP_PASSWORD" + s];
+    if (user && pass) accounts.push({ user: user.trim(), pass: pass.replace(/\s+/g, "") });
   }
-  return transporter;
+  return accounts;
+}
+
+const transporters = new Map();
+function transporterFor(account) {
+  let t = transporters.get(account.user);
+  if (!t) {
+    t = nodemailer.createTransport({ service: "gmail", auth: { user: account.user, pass: account.pass } });
+    transporters.set(account.user, t);
+  }
+  return t;
+}
+
+// Random order spreads the load evenly across senders, with no shared state needed
+function shuffled(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 }
 
 // Returns an error message, or null when the payload is fine
@@ -67,7 +90,8 @@ module.exports = async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
-  if (!process.env.MAIL_RELAY_KEY || !process.env.EMAIL_USER || !process.env.EMAIL_APP_PASSWORD) {
+  const accounts = loadAccounts();
+  if (!process.env.MAIL_RELAY_KEY || accounts.length === 0) {
     return res.status(503).json({ error: "Relay is not configured" });
   }
   if (!keyMatches(req.headers["x-relay-key"], process.env.MAIL_RELAY_KEY)) {
@@ -78,28 +102,36 @@ module.exports = async function handler(req, res) {
   const problem = validate(body);
   if (problem) return res.status(400).json({ error: problem });
 
-  const user = process.env.EMAIL_USER;
-  const mail = {
-    from: process.env.EMAIL_FROM || `Club Recruitment Team <${user}>`,
-    replyTo: process.env.EMAIL_REPLY_TO || user,
-    to: body.to.trim(),
-    subject: body.subject,
-    text: body.text,
-    html: body.html,
-    attachments: (body.attachments || []).map((a) => ({
-      filename: a.filename,
-      content: Buffer.from(a.contentBase64, "base64"),
-      contentType: a.contentType,
-      ...(a.cid ? { cid: a.cid, contentDisposition: "inline" } : {}),
-    })),
-  };
+  const fromName = process.env.EMAIL_FROM_NAME || "Club Recruitment Team";
+  let lastError = "";
+  let tried = 0;
 
-  try {
-    // Must be awaited: Vercel pauses a function as soon as it responds
-    const info = await getTransporter().sendMail(mail);
-    return res.status(200).json({ ok: true, messageId: info.messageId });
-  } catch (err) {
-    console.error("Relay send failed", err);
-    return res.status(502).json({ error: String((err && err.message) || err).slice(0, 200) });
+  for (const account of shuffled(accounts)) {
+    tried++;
+    const mail = {
+      from: `${fromName} <${account.user}>`,
+      replyTo: process.env.EMAIL_REPLY_TO || account.user,
+      to: body.to.trim(),
+      subject: body.subject,
+      text: body.text,
+      html: body.html,
+      attachments: (body.attachments || []).map((a) => ({
+        filename: a.filename,
+        content: Buffer.from(a.contentBase64, "base64"),
+        contentType: a.contentType,
+        ...(a.cid ? { cid: a.cid, contentDisposition: "inline" } : {}),
+      })),
+    };
+    try {
+      // Must be awaited: Vercel pauses a function as soon as it responds
+      const info = await transporterFor(account).sendMail(mail);
+      return res.status(200).json({ ok: true, messageId: info.messageId, tried });
+    } catch (err) {
+      // Log which sender failed (by position, never the address or password) and move on to the next one
+      const position = accounts.findIndex((a) => a.user === account.user) + 1;
+      lastError = String((err && err.message) || err).slice(0, 200);
+      console.error(`Relay: sender #${position} failed: ${lastError}`);
+    }
   }
+  return res.status(502).json({ error: lastError || "No sender available", tried });
 };
