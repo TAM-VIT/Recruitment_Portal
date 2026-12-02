@@ -12,6 +12,9 @@ function AuthGateContent({ children }: { children: React.ReactNode }) {
   const { user, loading, error } = useSession();
 
   const isLoginPage = pathname === "/login";
+  // The newspaper (home page) is public, so anyone can read it before signing up.
+  // The page itself sends signed-in visitors on to their application forms.
+  const isPublicPage = pathname === "/";
 
   const nextParam = searchParams.get("next");
   const fullCurrentPath = React.useMemo(() => {
@@ -34,26 +37,34 @@ function AuthGateContent({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    // 2. Not on /login: check token
+    // 2. The newspaper is open to everyone
+    if (isPublicPage) return;
+
+    // 3. Any other page: check token
     if (!token) {
       router.replace(`/login?next=${encodeURIComponent(fullCurrentPath)}`);
       return;
     }
 
-    // 3. Token exists, wait for session resolution
+    // 4. Token exists, wait for session resolution
     if (!loading && !user) {
       // api.me() returned 401, 403 or registered: false
       setToken(null);
       const msg = error || "Session expired or unregistered. Please sign in.";
       router.replace(`/login?error=${encodeURIComponent(msg)}&next=${encodeURIComponent(fullCurrentPath)}`);
     }
-  }, [isLoginPage, user, loading, error, fullCurrentPath, nextParam, router]);
+  }, [isLoginPage, isPublicPage, user, loading, error, fullCurrentPath, nextParam, router]);
 
   // If on /login page
   if (isLoginPage) {
     if (getToken() && user) {
       return null;
     }
+    return <>{children}</>;
+  }
+
+  // Public page (the newspaper): always show
+  if (isPublicPage) {
     return <>{children}</>;
   }
 
