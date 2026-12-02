@@ -1,4 +1,5 @@
 const path = require("path");
+const fs = require("fs");
 
 // Load environment variables from cwd, backend root (.env), or adjacent
 require("dotenv").config();
@@ -42,6 +43,63 @@ function createDefaultTransporter() {
     });
 }
 
+/**
+ * True when a mail relay is configured. Hosts that block SMTP (e.g. Railway Free/Hobby) can send through the
+ * tiny relay in mail-relay/ (deployed on Vercel), which does the SMTP step over there.
+ */
+function relayConfigured() {
+    return !!process.env.MAIL_RELAY_URL && !!process.env.MAIL_RELAY_KEY;
+}
+
+/**
+ * A transporter with the same sendMail(options) shape as nodemailer's, that posts the message to the relay over HTTPS.
+ * From/Reply-To are set by the relay itself, so they are not sent. File attachments (the inline club logo) are sent as base64.
+ */
+function createRelayTransporter() {
+    const url = process.env.MAIL_RELAY_URL.replace(/\/+$/, "") + "/api/send";
+    const key = process.env.MAIL_RELAY_KEY;
+
+    return {
+        async sendMail(mailOptions) {
+            const attachments = (mailOptions.attachments || []).map((a) => {
+                let content;
+                if (a.path) content = fs.readFileSync(a.path);
+                else if (Buffer.isBuffer(a.content)) content = a.content;
+                else if (typeof a.content === "string") content = Buffer.from(a.content);
+                else throw new Error("Mail relay: unsupported attachment");
+                return {
+                    filename: a.filename,
+                    contentType: a.contentType,
+                    cid: a.cid,
+                    contentBase64: content.toString("base64")
+                };
+            });
+
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 25000);
+            try {
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "content-type": "application/json", "x-relay-key": key },
+                    body: JSON.stringify({
+                        to: mailOptions.to,
+                        subject: mailOptions.subject,
+                        text: mailOptions.text,
+                        html: mailOptions.html,
+                        attachments
+                    }),
+                    signal: controller.signal
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error("Mail relay error (" + res.status + "): " + (data.error || "unknown"));
+                return { messageId: data.messageId, accepted: [mailOptions.to] };
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+    };
+}
+
 let activeTransporter = null;
 let isCustomTransporter = false;
 
@@ -64,7 +122,7 @@ function setTransporter(transporter) {
  */
 function getTransporter() {
     if (!activeTransporter) {
-        activeTransporter = createDefaultTransporter();
+        activeTransporter = relayConfigured() ? createRelayTransporter() : createDefaultTransporter();
     }
     return activeTransporter;
 }
@@ -143,5 +201,6 @@ module.exports = {
     getTransporter,
     resetTransporter,
     resolveFromAddress,
-    validateConfig
+    validateConfig,
+    relayConfigured
 };

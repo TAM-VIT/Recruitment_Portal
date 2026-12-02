@@ -1,0 +1,10 @@
+{
+  "name": "tam-mail-relay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tiny HTTPS-to-SMTP mail relay for the TAM recruitment backend (hosts that block SMTP can call this instead).",
+  "license": "ISC",
+  "dependencies": {
+    "nodemailer": "^10.2.0"
+  }
+}

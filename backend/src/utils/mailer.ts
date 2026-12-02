@@ -2,8 +2,10 @@ import { sendEmail, prepareOTPEmail } from "../emailer";
 import { HttpError } from "../errors";
 
 // Uses the shared emailer module (src/emailer), so there is one set of email settings:
-// EMAIL_USER, EMAIL_APP_PASSWORD and optionally EMAIL_FROM
-const configured = !!process.env.EMAIL_USER && !!process.env.EMAIL_APP_PASSWORD;
+// EMAIL_USER, EMAIL_APP_PASSWORD and optionally EMAIL_FROM, or MAIL_RELAY_URL + MAIL_RELAY_KEY when the host blocks SMTP
+const configured =
+  (!!process.env.MAIL_RELAY_URL && !!process.env.MAIL_RELAY_KEY) ||
+  (!!process.env.EMAIL_USER && !!process.env.EMAIL_APP_PASSWORD);
 
 // Returns true when the email was really sent, false when it was only printed (development, no email settings)
 // attachments: e.g. the inline club logo the designed emails reference as cid:...
