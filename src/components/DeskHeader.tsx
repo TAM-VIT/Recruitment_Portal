@@ -14,6 +14,7 @@ export function DeskHeader() {
     { href: "/desk/form", label: "Application Form" },
     { href: "/desk/interview", label: "Interview" },
     { href: "/desk/profile", label: "Profile" },
+    { href: "/desk/faq", label: "FAQ" },
   ];
 
   return (
