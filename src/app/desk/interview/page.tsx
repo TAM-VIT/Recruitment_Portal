@@ -118,6 +118,7 @@ function InterviewContent() {
   const [selectedSlot, setSelectedSlot] = useState<DaySlot | null>(null);
 
   const [loading, setLoading] = useState(true);
+  const [calendarLoaded, setCalendarLoaded] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successStamp, setSuccessStamp] = useState(false);
@@ -208,6 +209,7 @@ function InterviewContent() {
 
       const allDays = [...curRes.days, ...nextRes.days].filter((d) => d.totalSlots > 0);
       setCalendarDays(allDays);
+      setCalendarLoaded(true);
 
       if (allDays.length > 0) {
         setFirstDateStr(allDays[0].date);
@@ -476,13 +478,13 @@ function InterviewContent() {
                 }}
               >
                 <div className="kicker" style={{ fontSize: "0.75rem" }}>
-                  DISPATCH REVIEW IN PROGRESS
+                  {activeApp?.rejected ? "ROUND 1 RESULT" : "DISPATCH REVIEW IN PROGRESS"}
                 </div>
                 <h2
                   className="font-headline"
                   style={{ fontSize: "clamp(1.6rem, 3.5vw, 2.2rem)", margin: "8px 0" }}
                 >
-                  Round 2 opens after your application is shortlisted
+                  {activeApp?.rejected ? "Not selected this time" : "Round 2 opens after your application is shortlisted"}
                 </h2>
                 <div
                   className="rubber-stamp"
@@ -496,7 +498,7 @@ function InterviewContent() {
                     transform: "rotate(-2deg)",
                   }}
                 >
-                  AWAITING COUNCIL REVIEW
+                  {activeApp?.rejected ? "NOT SELECTED" : "AWAITING COUNCIL REVIEW"}
                 </div>
                 <p
                   className="font-body"
@@ -508,9 +510,19 @@ function InterviewContent() {
                     lineHeight: 1.5,
                   }}
                 >
-                  The selection bureau is currently evaluating candidate question sheets for the{" "}
-                  <strong>{activeApp?.label}</strong> department. When your candidature progresses to the shortlist
-                  cadre, the 15-minute council interview calendar will unlock on this desk.
+                  {activeApp?.rejected ? (
+                    <>
+                      Thank you for applying to the <strong>{activeApp?.label}</strong> department. After reviewing the
+                      applications, the council has not selected you for an interview this time. We appreciate the effort
+                      you put in, and we hope you will apply again.
+                    </>
+                  ) : (
+                    <>
+                      The selection bureau is currently evaluating candidate question sheets for the{" "}
+                      <strong>{activeApp?.label}</strong> department. When your candidature progresses to the shortlist
+                      cadre, the 15-minute council interview calendar will unlock on this desk.
+                    </>
+                  )}
                 </p>
                 <div>
                   <Link href="/desk" className="btn-outline" style={{ fontSize: "0.75rem", padding: "6px 16px" }}>
@@ -732,6 +744,23 @@ function InterviewContent() {
                   >
                     SELECT INTERVIEW DATE:
                   </div>
+
+                  {calendarLoaded && !error && calendarDays.length === 0 && (
+                    <div
+                      className="font-body"
+                      style={{
+                        border: "1.5px dashed var(--ink)",
+                        padding: "18px",
+                        textAlign: "center",
+                        fontSize: "0.9rem",
+                        color: "var(--ink-soft)",
+                        backgroundColor: "rgba(217, 202, 166, 0.3)",
+                      }}
+                    >
+                      No interview slots have been published for <strong>{activeApp?.label}</strong> yet. Please check
+                      back soon.
+                    </div>
+                  )}
 
                   <div
                     style={{
