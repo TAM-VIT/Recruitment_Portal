@@ -49,9 +49,7 @@ export function BackCoverPage({ isVisible = true }: BackCoverPageProps) {
           >
             CLIP &amp; SUBSCRIBE
           </h2>
-          <p className="deck" style={{ fontSize: "2.4cqw", margin: 0, textWrap: "balance" }}>
-            Cut along the perforation, enter the Subscriber&apos;s Desk, and lodge your dispatch with TAM.
-          </p>
+          
         </div>
 
         <hr className="fb-rule-hairline" style={{ margin: "0.4cqw 0 0.6cqw 0" }} />

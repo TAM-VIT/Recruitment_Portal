@@ -527,7 +527,6 @@ function FlipbookInner() {
         {DOMAIN_PAGES_DATA.map((dom) => (
           <article key={`${dom.domainCode}-${dom.pageNumber}`}>
             <h3>{dom.headline}</h3>
-            <h4>{dom.deck}</h4>
             <p>{dom.dropcap}{dom.p1}</p>
             <p>{dom.p2}</p>
             <ul>
