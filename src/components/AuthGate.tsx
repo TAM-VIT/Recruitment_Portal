@@ -12,6 +12,7 @@ function AuthGateContent({ children }: { children: React.ReactNode }) {
   const { user, loading, error } = useSession();
 
   const isLoginPage = pathname === "/login";
+  const isPublicPage = pathname === "/privacy";
 
   const nextParam = searchParams.get("next");
   const fullCurrentPath = React.useMemo(() => {
@@ -20,6 +21,7 @@ function AuthGateContent({ children }: { children: React.ReactNode }) {
   }, [pathname, searchParams]);
 
   useEffect(() => {
+    if (isPublicPage) return;
     const token = getToken();
 
     // 1. Signed-in visitor opening /login is sent to next, or directly to /desk/form
@@ -47,7 +49,12 @@ function AuthGateContent({ children }: { children: React.ReactNode }) {
       const msg = error || "Session expired or unregistered. Please sign in.";
       router.replace(`/login?error=${encodeURIComponent(msg)}&next=${encodeURIComponent(fullCurrentPath)}`);
     }
-  }, [isLoginPage, user, loading, error, fullCurrentPath, nextParam, router]);
+  }, [isPublicPage, isLoginPage, user, loading, error, fullCurrentPath, nextParam, router]);
+
+  // Public pages (privacy policy) need no sign-in
+  if (isPublicPage) {
+    return <>{children}</>;
+  }
 
   // If on /login page
   if (isLoginPage) {
