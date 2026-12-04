@@ -14,10 +14,11 @@ import {
   CalendarDay,
   DaySlot,
   Booking,
+  GoogleSignInResult,
 } from "./api";
 
 const STORAGE_KEY = "tam_times_mock_db_v2";
-const DEMO_OTP = "123456";
+const DEMO_EMAIL = "demo.student2025@vitstudent.ac.in";
 
 interface StoredUser extends User {
   password: string;
@@ -395,44 +396,29 @@ export const mockApi = {
     return { domains: DOMAIN_DETAILS };
   },
 
-  requestOtp: async (email: string, purpose: "signup" | "reset") => {
+  // Demo mode has no Google. The first click acts like a brand new student, the next ones like a returning student.
+  googleSignIn: async (_credential: string): Promise<GoogleSignInResult> => {
     await delay();
     const db = loadDB();
-    const cleanEmail = email.trim().toLowerCase();
-
-    if (purpose === "signup" && db.users[cleanEmail]) {
-      throw new ApiError("This address is already registered at the Subscriber's Desk.", 400, "ALREADY_REGISTERED");
+    const user = db.users[DEMO_EMAIL];
+    if (user) {
+      const token = `tok-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+      db.userTokens[token] = DEMO_EMAIL;
+      saveDB(db);
+      setToken(token);
+      return {
+        token,
+        user: { id: user.id, name: user.name, email: user.email, phone: user.phone, regNumber: user.regNumber },
+      };
     }
-    if (purpose === "reset" && !db.users[cleanEmail]) {
-      throw new ApiError("No subscriber account found for this address.", 404, "NOT_FOUND");
-    }
-
-    return {
-      sent: true,
-      otpToken: `otp-tok-${cleanEmail}-${Date.now()}`,
-      testCode: DEMO_OTP,
-    };
+    return { needsProfile: true, signupToken: "demo-signup-token", profile: { email: DEMO_EMAIL, name: "Demo Student", picture: null } };
   },
 
-  signup: async (body: {
-    email: string;
-    otpToken: string;
-    otp: string;
-    password: string;
-    name: string;
-    phone: string;
-    regNumber: string;
-    domains: Domain[];
-  }) => {
+  googleSignup: async (body: { signupToken: string; name: string; phone: string; regNumber: string; domains: Domain[] }) => {
     await delay();
     const db = loadDB();
-    const cleanEmail = body.email.trim().toLowerCase();
-
-    if (body.otp.trim() !== DEMO_OTP) {
-      throw new ApiError("The six-digit verification code is invalid.", 400, "OTP_INVALID");
-    }
-    if (db.users[cleanEmail]) {
-      throw new ApiError("Candidate is already registered.", 400, "ALREADY_REGISTERED");
+    if (db.users[DEMO_EMAIL]) {
+      throw new ApiError("Candidate is already registered.", 409, "DUPLICATE");
     }
     if (!body.domains || body.domains.length === 0) {
       throw new ApiError("Select at least one department domain.", 400, "VALIDATION_ERROR", {
@@ -443,85 +429,25 @@ export const mockApi = {
     const newUser: StoredUser = {
       id: `usr-${Date.now()}`,
       name: body.name.trim(),
-      email: cleanEmail,
+      email: DEMO_EMAIL,
       phone: body.phone.trim(),
       regNumber: body.regNumber.trim().toUpperCase(),
-      password: body.password,
+      password: "",
     };
-
-    db.users[cleanEmail] = newUser;
+    db.users[DEMO_EMAIL] = newUser;
     const token = `tok-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
-    db.userTokens[token] = cleanEmail;
-
-    db.applications[cleanEmail] = {} as Record<Domain, StoredApplication>;
+    db.userTokens[token] = DEMO_EMAIL;
+    db.applications[DEMO_EMAIL] = {} as Record<Domain, StoredApplication>;
     body.domains.forEach((dom) => {
-      db.applications[cleanEmail][dom] = {
-        domain: dom,
-        stage: "FORM_FILLING",
-        submitted: false,
-        answers: {},
-        bookingId: null,
-      };
+      db.applications[DEMO_EMAIL][dom] = { domain: dom, stage: "FORM_FILLING", submitted: false, answers: {}, bookingId: null };
     });
-
     saveDB(db);
     setToken(token);
 
     return {
       token,
-      user: {
-        id: newUser.id,
-        name: newUser.name,
-        email: newUser.email,
-        phone: newUser.phone,
-        regNumber: newUser.regNumber,
-      },
+      user: { id: newUser.id, name: newUser.name, email: newUser.email, phone: newUser.phone, regNumber: newUser.regNumber },
     };
-  },
-
-  login: async (email: string, password: string) => {
-    await delay();
-    const db = loadDB();
-    const cleanEmail = email.trim().toLowerCase();
-    const user = db.users[cleanEmail];
-
-    if (!user || user.password !== password) {
-      throw new ApiError("Incorrect credentials provided.", 401, "INVALID_CREDENTIALS");
-    }
-
-    const token = `tok-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
-    db.userTokens[token] = cleanEmail;
-    saveDB(db);
-    setToken(token);
-
-    return {
-      token,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        phone: user.phone,
-        regNumber: user.regNumber,
-      },
-    };
-  },
-
-  resetPassword: async (email: string, _otpToken: string, otp: string, password: string) => {
-    await delay();
-    const db = loadDB();
-    const cleanEmail = email.trim().toLowerCase();
-
-    if (otp.trim() !== DEMO_OTP) {
-      throw new ApiError("The six-digit verification code is invalid.", 400, "OTP_INVALID");
-    }
-    const user = db.users[cleanEmail];
-    if (!user) {
-      throw new ApiError("Account does not exist.", 404, "NOT_FOUND");
-    }
-
-    user.password = password;
-    saveDB(db);
-    return { reset: true };
   },
 
   me: async () => {

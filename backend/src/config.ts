@@ -12,6 +12,7 @@ const testTools = process.env.ENABLE_TEST_TOOLS === "true" && process.env.NODE_E
 export const config = {
   port: Number(process.env.PORT ?? 5000),
   jwtSecret: required("JWT_SECRET"),
+  // signs the short-lived "finish your sign-up" token a new student gets after Google sign-in (use a different value from JWT_SECRET)
   otpSecret: required("OTP_SECRET"),
   // a bare host is treated as https://, and a bare Render service name (no dot, as render.yaml's
   // fromService passes it) gets .onrender.com
@@ -21,8 +22,6 @@ export const config = {
     .filter(Boolean)
     .map((s) => (s.includes("://") ? s : `https://${s.includes(".") ? s : `${s}.onrender.com`}`)),
   testTools,
-  // test-only: send the login code back in the response so a test deployment works without email
-  showOtpCodes: testTools && process.env.SHOW_OTP_CODES === "true",
 };
 
 // Only VIT student emails can sign up or log in
