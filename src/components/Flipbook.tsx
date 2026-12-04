@@ -116,6 +116,20 @@ function FlipbookInner() {
     [totalPages]
   );
 
+  // Re-measure the book once its container has actually settled to the new size, so every page
+  // fits the screen (without this the pages stay at the size measured before the resize and the
+  // right edge gets cut off on phones).
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      try {
+        pageFlipRef.current?.update();
+      } catch {
+        // ignore
+      }
+    });
+    return () => cancelAnimationFrame(id);
+  }, [bookDimensions.width, bookDimensions.height, mounted]);
+
   const flipTo = useCallback(
     (targetIndex: number) => {
       if (!pageFlipRef.current) return;
