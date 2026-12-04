@@ -153,34 +153,34 @@ function LoginScreen() {
       }}
     >
       {/* the club logo sits in the centre, above the masthead */}
-      <div style={{ width: "100%", maxWidth: "600px", marginBottom: "10px", lineHeight: 0, textAlign: "center" }}>
+      <div style={{ width: "100%", maxWidth: "860px", marginBottom: "14px", lineHeight: 0, textAlign: "center" }}>
         <Image
           src="/images/logo.png"
           alt="The AI & ML Club logo"
           width={135}
           height={131}
           priority
-          style={{ height: "58px", width: "auto", objectFit: "contain", mixBlendMode: "multiply", opacity: 0.95 }}
+          style={{ height: "88px", width: "auto", objectFit: "contain", mixBlendMode: "multiply", opacity: 0.95 }}
         />
       </div>
 
       {/* Newspaper Header */}
-      <div style={{ textAlign: "center", maxWidth: "600px", width: "100%", marginBottom: "20px" }}>
+      <div style={{ textAlign: "center", maxWidth: "860px", width: "100%", marginBottom: "28px" }}>
         <h1
           className="font-masthead"
-          style={{ fontSize: "clamp(2.8rem, 6vw, 4.2rem)", lineHeight: 1, margin: 0, color: "var(--ink)" }}
+          style={{ fontSize: "clamp(3.2rem, 9vw, 6.4rem)", lineHeight: 1, margin: 0, color: "var(--ink)" }}
         >
           The TAM Times
         </h1>
         <p
           className="font-label"
-          style={{ fontSize: "0.82rem", fontStyle: "italic", letterSpacing: "0.08em", color: "var(--ink-soft)", margin: "6px 0 2px 0" }}
+          style={{ fontSize: "clamp(0.95rem, 2vw, 1.3rem)", fontStyle: "italic", letterSpacing: "0.08em", color: "var(--ink-soft)", margin: "10px 0 4px 0" }}
         >
           &ldquo;It&apos;s a place for everyone to learn&rdquo;
         </p>
         <div
           className="font-label"
-          style={{ fontSize: "0.68rem", letterSpacing: "0.18em", color: "var(--stamp)", marginTop: "4px", textTransform: "uppercase" }}
+          style={{ fontSize: "clamp(0.75rem, 1.6vw, 1rem)", letterSpacing: "0.18em", color: "var(--stamp)", marginTop: "6px", textTransform: "uppercase" }}
         >
           SUBSCRIBER&apos;S DESK · CANDIDATE ENROLMENT
         </div>
@@ -191,8 +191,8 @@ function LoginScreen() {
           className="font-label"
           style={{
             display: "inline-block",
-            marginTop: "10px",
-            fontSize: "0.72rem",
+            marginTop: "14px",
+            fontSize: "clamp(0.8rem, 1.6vw, 1rem)",
             letterSpacing: "0.14em",
             color: "var(--stamp)",
             textTransform: "uppercase",
@@ -207,20 +207,16 @@ function LoginScreen() {
       <div
         className="desk-card"
         style={{
-          maxWidth: "520px",
+          maxWidth: "800px",
           width: "100%",
-          padding: "24px 22px",
+          padding: "40px clamp(20px, 5vw, 48px)",
           backgroundColor: "var(--paper)",
           border: "2px solid var(--ink)",
           boxShadow: "3px 3px 0 var(--ink)",
           position: "relative",
         }}
       >
-        <div style={{ borderBottom: "1px dashed var(--ink)", paddingBottom: "8px", marginBottom: "16px", textAlign: "center" }}>
-          <span className="font-label" style={{ fontSize: "0.66rem", letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--ink-soft)" }}>
-            ✦ OFFICIAL CLASSIFIED NOTICE · NO. 1442 ✦
-          </span>
-        </div>
+        
 
         {error && (
           <div
@@ -242,10 +238,10 @@ function LoginScreen() {
         {/* STEP 1: sign in with Google */}
         {step === "signin" && (
           <div style={{ textAlign: "center" }}>
-            <h2 className="font-headline" style={{ fontSize: "1.5rem", margin: "0 0 6px 0" }}>
+            <h2 className="font-headline" style={{ fontSize: "clamp(1.9rem, 4vw, 2.6rem)", margin: "0 0 10px 0" }}>
               SIGN IN TO THE DESK
             </h2>
-            <p className="font-body" style={{ fontSize: "0.85rem", color: "var(--ink-soft)", lineHeight: 1.5, margin: "0 0 16px 0" }}>
+            <p className="font-body" style={{ fontSize: "clamp(1rem, 2vw, 1.25rem)", color: "var(--ink-soft)", lineHeight: 1.55, margin: "0 0 24px 0" }}>
               Use your VIT Google account (<strong>@{STUDENT_EMAIL_DOMAIN}</strong>). New here? The next step takes a minute:
               you add your phone number, registration number and the divisions you want to apply to.
             </p>
@@ -276,7 +272,7 @@ function LoginScreen() {
               </div>
             )}
 
-            <p className="font-body" style={{ fontSize: "0.7rem", color: "var(--ink-soft)", margin: "14px 0 0 0", lineHeight: 1.5 }}>
+            <p className="font-body" style={{ fontSize: "clamp(0.85rem, 1.6vw, 1rem)", color: "var(--ink-soft)", margin: "20px 0 0 0", lineHeight: 1.5 }}>
               If Google says it can&apos;t sign you in, make sure you picked your @{STUDENT_EMAIL_DOMAIN} account and not a
               personal one.
             </p>
@@ -406,8 +402,8 @@ function LoginScreen() {
         )}
 
         {/* Card Footer Note */}
-        <div style={{ marginTop: "16px", paddingTop: "12px", borderTop: "1px dashed var(--ink)", textAlign: "center" }}>
-          <span className="font-body" style={{ fontSize: "0.7rem", color: "var(--ink-soft)" }}>
+        <div style={{ marginTop: "28px", paddingTop: "18px", borderTop: "1px dashed var(--ink)", textAlign: "center" }}>
+          <span className="font-body" style={{ fontSize: "clamp(0.85rem, 1.6vw, 1rem)", color: "var(--ink-soft)" }}>
             Need help with your enrollment? Inquiries may be addressed to{" "}
             <span style={{ textDecoration: "underline" }}>mlai@vit.ac.in</span>
           </span>

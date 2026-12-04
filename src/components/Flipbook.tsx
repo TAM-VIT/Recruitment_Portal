@@ -375,7 +375,7 @@ function FlipbookInner() {
               background: "transparent",
             }}
           >
-            SIGN OUT
+            RETURN TO LOGIN PAGE
           </button>
         </div>
       </header>
