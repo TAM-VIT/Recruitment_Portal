@@ -901,7 +901,7 @@ function FormContent() {
                     className="font-body"
                     style={{ fontSize: "0.85rem", lineHeight: 1.4, marginBottom: "16px" }}
                   >
-                    All required questions have been completed. Once sealed, your dispatch becomes immutable and will be placed before the faculty and student interview council.
+                    All required questions have been completed. Once sealed, your dispatch becomes immutable.
                   </p>
 
                   <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>

@@ -47,7 +47,7 @@ WANTED TAGLINE: Bring your posters, UI concepts, reel edits, or physical craft p
 FOOTER CENTRE: DESIGN & CREATIVE STUDIO
 
 ## PAGE 4 — MARKETING (domain code MARKETING)
-MASTHEAD LABEL: SECTION: MARKETING & OUTREACH
+MASTHEAD LABEL: SECTION: MARKETING & OUTREACH   
 HEADLINE: CONNECTING THE CLUB TO CAMPUS
 DECK: From viral trends, short-form reels, and campaign rollouts to on-ground event coverage and behind-the-scenes stories.
 CAPTION: Behind the lens and on the feed: Planning campaigns, capturing event energy, and keeping the campus hooked.
