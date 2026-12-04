@@ -513,14 +513,14 @@ function InterviewContent() {
                   {activeApp?.rejected ? (
                     <>
                       Thank you for applying to the <strong>{activeApp?.label}</strong> department. After reviewing the
-                      applications, the council has not selected you for an interview this time. We appreciate the effort
+                      applications, you have not been selected for an interview this time. We appreciate the effort
                       you put in, and we hope you will apply again.
                     </>
                   ) : (
                     <>
                       The selection bureau is currently evaluating candidate question sheets for the{" "}
                       <strong>{activeApp?.label}</strong> department. When your candidature progresses to the shortlist
-                      cadre, the 15-minute council interview calendar will unlock on this desk.
+                      cadre, the 15-minute interview calendar will unlock on this desk.
                     </>
                   )}
                 </p>
@@ -590,9 +590,7 @@ function InterviewContent() {
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "10px" }}>
                       <div>
-                        <div className="kicker" style={{ fontSize: "0.72rem" }}>
-                          COUNCIL APPOINTMENT RECORD · {activeApp?.label}
-                        </div>
+                        
                         <h2 className="font-headline" style={{ fontSize: "1.8rem", marginTop: "2px" }}>
                           YOUR INTERVIEW
                         </h2>
@@ -686,7 +684,7 @@ function InterviewContent() {
                           className="btn-oxblood"
                           style={{ fontSize: "0.78rem", padding: "7px 14px", textDecoration: "none" }}
                         >
-                          Join Council Chambers (Google Meet) ➔
+                          Google Meet ➔
                         </a>
                       )}
 
@@ -1042,9 +1040,7 @@ function InterviewContent() {
                 padding: "24px",
               }}
             >
-              <div className="kicker" style={{ fontSize: "0.7rem" }}>
-                COUNCIL APPOINTMENT REVOCATION
-              </div>
+              
               <h3 className="font-headline" style={{ fontSize: "1.4rem", margin: "4px 0 10px 0" }}>
                 CANCEL INTERVIEW BOOKING?
               </h3>
