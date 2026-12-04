@@ -484,7 +484,7 @@ function InterviewContent() {
                   className="font-headline"
                   style={{ fontSize: "clamp(1.6rem, 3.5vw, 2.2rem)", margin: "8px 0" }}
                 >
-                  {activeApp?.rejected ? "Not selected this time" : "Round 2 opens after your application is shortlisted"}
+                  {activeApp?.rejected ? "Rejected" : "Round 2 opens after your application is shortlisted"}
                 </h2>
                 <div
                   className="rubber-stamp"
@@ -571,7 +571,7 @@ function InterviewContent() {
                 >
                   <span style={{ fontSize: "1.1rem" }}>⚖</span>
                   <div className="font-label" style={{ color: "var(--stamp)", fontWeight: 700, letterSpacing: "0.04em" }}>
-                    RULES OF SUMMONS: One slot per division. Times are in IST. You can cancel up to 12 hours before.
+                    You can cancel up to 12 hours before your slot.
                   </div>
                 </div>
 

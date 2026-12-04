@@ -287,9 +287,7 @@ function FormContent() {
           >
             APPLICATION FORM
           </h1>
-          <p className="deck" style={{ fontSize: "clamp(0.75rem, 1.4vw, 0.88rem)", marginTop: "2px" }}>
-            Draft your written statements with care. Save incrementally; seal only when satisfied.
-          </p>
+          
           <hr className="rule-double" style={{ margin: "10px 0" }} />
         </div>
 

@@ -26,9 +26,7 @@ export default function FaqPage() {
           <h1 className="font-headline" style={{ fontSize: "clamp(2rem, 4.5vw, 2.8rem)", marginTop: "2px" }}>
             FREQUENTLY ASKED QUESTIONS
           </h1>
-          <p className="deck" style={{ fontSize: "clamp(0.75rem, 1.4vw, 0.88rem)", marginTop: "2px" }}>
-            Quick answers about signing up, the application form, results and interviews.
-          </p>
+          
           <hr className="rule-double" style={{ margin: "10px 0" }} />
         </div>
 

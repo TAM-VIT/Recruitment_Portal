@@ -91,9 +91,6 @@ export default function ProfilePage() {
           >
             SUBSCRIBER PROFILE
           </h1>
-          <p className="deck" style={{ fontSize: "clamp(0.75rem, 1.4vw, 0.88rem)", marginTop: "2px" }}>
-            Maintain your official communication credentials and registered department disciplines.
-          </p>
           <hr className="rule-double" style={{ margin: "10px 0" }} />
         </div>
 
@@ -151,7 +148,8 @@ export default function ProfilePage() {
                   border: "1.5px solid var(--ink)",
                   backgroundColor: "rgba(217, 202, 166, 0.4)",
                   color: "var(--ink-soft)",
-                  fontFamily: "var(--font-body)",
+                  fontFamily: "var(--font-label)", // digits as tall as the letters (the body font has short, old-style digits)
+                  fontVariantNumeric: "lining-nums",
                   fontSize: "0.95rem",
                   cursor: "not-allowed",
                 }}
@@ -206,7 +204,8 @@ export default function ProfilePage() {
                     border: "1.5px solid var(--ink)",
                     backgroundColor: "var(--paper)",
                     color: "var(--ink)",
-                    fontFamily: "var(--font-body)",
+                    fontFamily: "var(--font-label)", // digits as tall as the letters (the body font has short, old-style digits)
+                    fontVariantNumeric: "lining-nums",
                     fontSize: "0.95rem",
                   }}
                 />
@@ -234,7 +233,8 @@ export default function ProfilePage() {
                     border: "1.5px solid var(--ink)",
                     backgroundColor: "var(--paper)",
                     color: "var(--ink)",
-                    fontFamily: "var(--font-body)",
+                    fontFamily: "var(--font-label)", // digits as tall as the letters (the body font has short, old-style digits)
+                    fontVariantNumeric: "lining-nums",
                     fontSize: "0.95rem",
                   }}
                 />

@@ -50,7 +50,7 @@ export function getStageDetails(app: StatusApplication): StageDetails {
     headline = "SELECTED";
     hasStamp = true;
   } else if (isRejected) {
-    headline = "NOT SELECTED THIS TIME";
+    headline = "REJECTED";
   }
 
   // Button mapping

@@ -14,7 +14,7 @@ function AuthGateContent({ children }: { children: React.ReactNode }) {
   const isLoginPage = pathname === "/login";
   // The newspaper (home page) is public, so anyone can read it before signing up.
   // The page itself sends signed-in visitors on to their application forms.
-  const isPublicPage = pathname === "/";
+  const isPublicPage = pathname === "/" || pathname === "/privacy";
 
   const nextParam = searchParams.get("next");
   const fullCurrentPath = React.useMemo(() => {
@@ -23,6 +23,7 @@ function AuthGateContent({ children }: { children: React.ReactNode }) {
   }, [pathname, searchParams]);
 
   useEffect(() => {
+    if (isPublicPage) return;
     const token = getToken();
 
     // 1. Signed-in visitor opening /login is sent to next, or directly to /desk/form
