@@ -17,3 +17,20 @@ export const SLOT_ACCESS_STAGES: Stage[] = [Stage.SHORTLISTED, Stage.SLOT_CHOOSI
 // the result is out (only INTERVIEW bookings can be cancelled).
 export const bookingVisible = (stage: Stage) => stage !== Stage.REJECTED;
 export const canCancelBooking = (stage: Stage) => stage === Stage.INTERVIEW;
+
+// Final results (SELECTED / REJECTED after an interview) stay hidden until the admin team announces them,
+// so everyone finds out at the same time. "Announced" = the admin portal logged a SENT SELECTED / REJECTED
+// record for the application. Round 1 rejections count as announced once their Round 1 result went out.
+type WithResultInfo = {
+  stage: Stage;
+  round1Decision: string | null;
+  round1EmailSentAt: Date | null;
+  emails: { type: string; status: string }[];
+};
+export function visibleStage(app: WithResultInfo): Stage {
+  if (app.stage !== Stage.SELECTED && app.stage !== Stage.REJECTED) return app.stage;
+  const announced =
+    app.emails.some((e) => e.type === app.stage && e.status === "SENT") ||
+    (app.stage === Stage.REJECTED && app.round1Decision === "REJECT" && app.round1EmailSentAt !== null);
+  return announced ? app.stage : Stage.INTERVIEW;
+}

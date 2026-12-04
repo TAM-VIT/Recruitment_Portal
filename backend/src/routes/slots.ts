@@ -8,7 +8,7 @@ import { requireUser } from "../middleware/auth";
 import { bookSlotSchema, calendarQuerySchema, objectId, slotsQuerySchema } from "../utils/validators";
 import { assertSlotAccess, getApplication } from "../utils/recruitment";
 import { istDateKey, istDayRange, istMonthRange } from "../utils/time";
-import { bookingVisible, canCancelBooking } from "../utils/stages";
+import { bookingVisible, canCancelBooking, visibleStage } from "../utils/stages";
 import { sendBookingConfirmation } from "../utils/bookingEmail";
 
 const router = Router();
@@ -83,7 +83,13 @@ router.get(
   "/book",
   asyncHandler(async (req, res) => {
     const bookings = await prisma.slotBooking.findMany({
-      where: { application: { userId: req.user!.id, stage: { not: "REJECTED" } } }, // see bookingVisible
+      // see bookingVisible: hidden once a rejection has been announced (not before)
+      where: {
+        application: {
+          userId: req.user!.id,
+          NOT: { stage: "REJECTED", emails: { some: { type: "REJECTED", status: "SENT" } } },
+        },
+      },
       include: { slot: { select: { domain: true, startTime: true, endTime: true, meetingLink: true } } },
       orderBy: { createdAt: "asc" },
     });
@@ -160,12 +166,13 @@ router.delete(
 
     const booking = await prisma.slotBooking.findUnique({
       where: { id: bookingId },
-      include: { slot: true, application: true },
+      include: { slot: true, application: { include: { emails: { select: { type: true, status: true } } } } },
     });
-    if (!booking || booking.application.userId !== user.id || !bookingVisible(booking.application.stage)) {
+    const stage = booking ? visibleStage(booking.application) : undefined;
+    if (!booking || booking.application.userId !== user.id || !stage || !bookingVisible(stage)) {
       throw new HttpError(404, "Booking not found", "BOOKING_NOT_FOUND");
     }
-    if (!canCancelBooking(booking.application.stage)) {
+    if (!canCancelBooking(stage)) {
       throw new HttpError(409, "Your result is out, so this booking can't be cancelled", "RESULT_OUT");
     }
     if (booking.slot.startTime.getTime() - Date.now() < CANCEL_CUTOFF_MS) {
