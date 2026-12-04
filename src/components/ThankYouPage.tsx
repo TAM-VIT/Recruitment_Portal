@@ -118,21 +118,7 @@ export function ThankYouPage({ onFlipToStart, isVisible = true }: ThankYouPagePr
             {THANK_YOU_DATA.headline}
           </h2>
 
-          <p
-            className="deck"
-            style={{
-              fontFamily: "var(--font-body)",
-              fontStyle: "italic",
-              fontSize: "2.35cqw",
-              lineHeight: 1.2,
-              margin: "0 auto",
-              maxWidth: "88%",
-              textWrap: "balance",
-              color: "var(--ink)",
-            }}
-          >
-            {THANK_YOU_DATA.deck}
-          </p>
+          
         </div>
 
         <hr className="fb-rule-hairline" style={{ margin: "0.5cqw 0 0.6cqw 0" }} />

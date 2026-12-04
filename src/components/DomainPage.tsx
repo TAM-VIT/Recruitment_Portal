@@ -103,23 +103,7 @@ export function DomainPage({ data, content, isVisible = true }: DomainPageProps)
           {pageData.headline}
         </h2>
 
-        {/* Row c: Deck, centred italic, balanced */}
-        <p
-          className="deck"
-          style={{
-            fontFamily: "var(--font-body)",
-            fontStyle: "italic",
-            fontSize: "2.1cqw",
-            lineHeight: 1.18,
-            textAlign: "center",
-            margin: "0 auto 0.35cqw auto",
-            textWrap: "balance",
-            maxWidth: "94%",
-            color: "var(--ink)",
-          }}
-        >
-          {pageData.deck}
-        </p>
+        
 
         <hr className="fb-rule-hairline" style={{ margin: "0.2cqw 0 0.4cqw 0" }} />
       </div>

@@ -212,23 +212,6 @@ export function FrontPage({ onSelectPage }: FrontPageProps) {
             TAM IS<br />RECRUITING!
           </h2>
 
-          {/* 6. Italic Deck */}
-          <p
-            className="deck"
-            style={{
-              fontSize: "2.5cqw",
-              lineHeight: 1.18,
-              marginTop: "0.4cqw",
-              textAlign: "center",
-              fontFamily: "var(--font-body)",
-              fontStyle: "italic",
-              maxWidth: "96%",
-              marginLeft: "auto",
-              marginRight: "auto",
-            }}
-          >
-            Positions open across tech, management, research, marketing, design, editorial. Prior project experience is valued, but curiosity and consistency matter most.
-          </p>
         </div>
 
         <hr className="fb-rule-single" style={{ margin: "0.5cqw 0 0.4cqw 0" }} />

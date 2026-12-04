@@ -435,12 +435,7 @@ a[href*="#main"] {
   color: var(--stamp);
 }
 
-.deck {
-  font-family: var(--font-body);
-  font-style: italic;
-  color: var(--ink-soft);
-  line-height: 1.25;
-}
+
 
 /* Buttons */
 .btn-oxblood {

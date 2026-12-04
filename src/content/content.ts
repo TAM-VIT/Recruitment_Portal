@@ -5,7 +5,6 @@ export interface DomainContent {
   pageNumber: number;
   kicker: string;
   headline: string;
-  deck: string;
   leadImage: string;
   imageCaption: string;
   bodyParagraphs: string[];
@@ -34,7 +33,6 @@ export const INDEX_ENTRIES = [
 export const INTRO_PAGE_CONTENT = {
   kicker: "AN EDITORIAL PROCLAMATION",
   headline: "THE CALL TO INTELLECT & EXPERIMENT",
-  deck: "TAM opens its doors to freshmen, sophomores, and scholars seeking to advance intelligence.",
   leadImage: "/images/editorial-2.png",
   imageCaption: "TYPESETTING AND MODEL WEIGHTS IN SYNCHRONY.",
   body: [
@@ -54,7 +52,6 @@ export const DOMAIN_PAGES: DomainContent[] = [
     pageNumber: 3,
     kicker: "BUREAU OF AESTHETICS",
     headline: "CRAFTING THE FORM OF INTELLIGENCE",
-    deck: "Bridging human cognition and mathematical apparatus through typography, interface, and print.",
     leadImage: "/images/design-2.png",
     imageCaption: "THE DRAFTING TABLE: BALANCING GRIDS AND PIXELS.",
     bodyParagraphs: [
@@ -74,7 +71,6 @@ export const DOMAIN_PAGES: DomainContent[] = [
     pageNumber: 4,
     kicker: "DIVISION OF PUBLICITY",
     headline: "CHAMPIONING THE MACHINE ERA",
-    deck: "Broadcasting breakthroughs, staging high-impact symposia, and capturing collective attention.",
     leadImage: "/images/marketing-1.png",
     imageCaption: "THE TELEGRAPH ROOM: TRANSMITTING IDEAS ACROSS CAMPUS.",
     bodyParagraphs: [
@@ -94,7 +90,6 @@ export const DOMAIN_PAGES: DomainContent[] = [
     pageNumber: 5,
     kicker: "LABORATORY OF INQUIRY",
     headline: "EXPLORING THE FRONTIERS OF LEARNING",
-    deck: "Investigating foundation models, mathematical theorems, and multimodal representations.",
     leadImage: "/images/research-4.png",
     imageCaption: "THE RESEARCH CRUCIBLE: WHERE HYPOTHESES MEET COMPUTE.",
     bodyParagraphs: [
@@ -114,7 +109,6 @@ export const DOMAIN_PAGES: DomainContent[] = [
     pageNumber: 6,
     kicker: "CHAMBERS OF LOGISTICS",
     headline: "THE ENGINE BEHIND THE GUILD",
-    deck: "Directing resource allocation, orchestrating major hackathons, and fostering institutional partnerships.",
     leadImage: "/images/management-2.png",
     imageCaption: "EXECUTIVE OPERATIONS: PRECISION AND STEADFAST TIMELINES.",
     bodyParagraphs: [
@@ -134,7 +128,6 @@ export const DOMAIN_PAGES: DomainContent[] = [
     pageNumber: 7,
     kicker: "THE PRINTING PRESS",
     headline: "CHRONICLERS OF ARTIFICIAL THOUGHT",
-    deck: "Authoring deep technical treatises, reviewing papers, and curating The TAM Times dispatches.",
     leadImage: "/images/editorial-1.png",
     imageCaption: "THE COMPOSITOR'S SLATE: INKING TRUTH AND INTELLECT.",
     bodyParagraphs: [
@@ -154,7 +147,6 @@ export const DOMAIN_PAGES: DomainContent[] = [
     pageNumber: 8,
     kicker: "DEPARTMENT OF SYSTEMS",
     headline: "ENGINEERING REAL-WORLD SCALE",
-    deck: "Building resilient distributed backends, ultra-low latency inference, and robust infrastructure.",
     leadImage: "/images/tech-1.png",
     imageCaption: "THE ENGINE HOUSE: SYSTEM DAEMONS RUNNING AT LOW LATENCY.",
     bodyParagraphs: [
