@@ -105,6 +105,10 @@ export interface Booking {
   slot: SlotTime & { domain: Domain };
 }
 
+export type GoogleSignInResult =
+  | { token: string; user: User; needsProfile?: undefined }
+  | { needsProfile: true; signupToken: string; profile: { email: string; name: string; picture: string | null } };
+
 // An error from the backend: message is shown to the user, code says which rule failed
 export class ApiError extends Error {
   constructor(
@@ -162,24 +166,11 @@ export const api = {
   config: () => request<RecruitmentInfo>("/config"),
   domains: () => request<{ domains: DomainInfo[] }>("/domains"),
 
-  // a 6-digit code proves the email for sign up and password reset
-  requestOtp: (email: string, purpose: "signup" | "reset") =>
-    // testCode only comes back from a test deployment with SHOW_OTP_CODES on
-    request<{ sent: boolean; otpToken: string; testCode?: string }>("/auth/request-otp", post({ email, purpose })),
-  signup: (body: {
-    email: string;
-    otpToken: string;
-    otp: string;
-    password: string;
-    name: string;
-    phone: string;
-    regNumber: string;
-    domains: Domain[];
-  }) => request<{ token: string; user: User }>("/auth/signup", post(body)),
-  login: (email: string, password: string) =>
-    request<{ token: string; user: User }>("/auth/login", post({ email, password })),
-  resetPassword: (email: string, otpToken: string, otp: string, password: string) =>
-    request<{ reset: boolean }>("/auth/reset-password", post({ email, otpToken, otp, password })),
+  // Sign in with the student's VIT Google account. A student who already has an account gets a token straight away.
+  // A new student gets needsProfile + a signupToken, then finishes phone, registration number and divisions.
+  googleSignIn: (credential: string) => request<GoogleSignInResult>("/auth/google", post({ credential })),
+  googleSignup: (body: { signupToken: string; name: string; phone: string; regNumber: string; domains: Domain[] }) =>
+    request<{ token: string; user: User }>("/auth/google/signup", post(body)),
 
   me: () => request<{ registered: boolean; user?: User; applications?: AppSummary[] }>("/me"),
   updateMe: (body: Partial<{ name: string; phone: string; regNumber: string; domains: Domain[] }>) =>

@@ -1,8 +1,5 @@
 import { Router } from "express";
-import bcrypt from "bcryptjs";
-import crypto from "crypto";
 import jwt from "jsonwebtoken";
-import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { config, isStudentEmail } from "../config";
 import { prisma } from "../prisma";
@@ -10,95 +7,71 @@ import { HttpError } from "../errors";
 import { asyncHandler } from "../middleware/error";
 import { profileSchema } from "../utils/validators";
 import { assertSignupOpen, getConfig } from "../utils/recruitment";
-import { createOtp, verifyOtp } from "../utils/otp";
-import { sendCodeEmail } from "../utils/mailer";
+import { signToken } from "../utils/token";
+import { verifyGoogleCredential } from "../utils/googleAuth";
 
-// Sign up and password reset prove the email with a 6-digit code (OTP).
-// Log in is email + the password set at sign up.
+// Students sign in with their VIT Google account. There are no passwords and no emailed codes.
+//  1) POST /google          checks the Google sign-in. A student who already has an account gets a token straight away.
+//  2) A new student gets a short-lived signupToken, fills in phone, registration number and divisions,
+//     then POST /google/signup creates the account.
 const router = Router();
 
-const BCRYPT_COST = 10;
-const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", BCRYPT_COST); // keeps login timing equal for unknown emails
+const SIGNUP_TTL_SECONDS = 30 * 60;
 
-// Changes whenever the password changes, so an old reset code stops working
-const versionOf = (hash: string | null) => crypto.createHash("sha256").update(hash ?? "").digest("hex").slice(0, 16);
+const googleSchema = z.object({ credential: z.string().min(20).max(8000) });
+const googleSignupSchema = profileSchema.extend({ signupToken: z.string().min(10).max(4000) });
 
-const signToken = (u: { email: string; name: string; image: string | null }) =>
-  jwt.sign({ email: u.email, name: u.name, picture: u.image ?? null }, config.jwtSecret, { expiresIn: "7d" });
-
-const notStudentEmail = () => new HttpError(403, "Please use your @vitstudent.ac.in email", "EMAIL_NOT_ALLOWED");
-
-// ---------- validation ----------
-const email = z.string().trim().toLowerCase().email();
-const password = z.string().min(8, "Use at least 8 characters").max(72, "Password is too long");
-const code = z.string().regex(/^\d{6}$/, "Enter the 6 digit code");
-
-const requestOtpSchema = z.object({ email, purpose: z.enum(["signup", "reset"]) });
-const signupSchema = profileSchema.extend({ email, password, otpToken: z.string().min(10), otp: code });
-const loginSchema = z.object({ email, password: z.string().min(1).max(200) });
-const resetSchema = z.object({ email, password, otpToken: z.string().min(10), otp: code });
-
-// ---------- rate limits (per email, kept in server memory) ----------
-// Not per IP: a whole hostel can share one IP address.
-const limited = (windowMs: number, limit: number, message: string) =>
-  rateLimit({
-    windowMs,
-    limit,
-    standardHeaders: true,
-    legacyHeaders: false,
-    keyGenerator: (req) => `email:${String(req.body?.email ?? "").toLowerCase()}`,
-    message: { error: message, code: "RATE_LIMITED" },
-  });
-
-const otpRequestLimit = limited(10 * 60 * 1000, 3, "Too many codes requested. Try again in a few minutes.");
-const otpVerifyLimit = limited(10 * 60 * 1000, 6, "Too many attempts. Try again in a few minutes.");
-const loginLimit = limited(15 * 60 * 1000, 10, "Too many login attempts. Try again in a few minutes.");
-
-// ---------- POST /api/auth/request-otp   body: { email, purpose: "signup" | "reset" } ----------
+// ---------- POST /api/auth/google   body: { credential } ----------
 router.post(
-  "/request-otp",
-  otpRequestLimit,
+  "/google",
   asyncHandler(async (req, res) => {
-    const { email: addr, purpose } = requestOtpSchema.parse(req.body);
-    if (!isStudentEmail(addr)) throw notStudentEmail();
-    const user = await prisma.user.findUnique({ where: { email: addr }, omit: { passwordHash: false } });
+    const { credential } = googleSchema.parse(req.body);
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) throw new HttpError(503, "Google sign-in is not set up yet", "GOOGLE_NOT_CONFIGURED");
 
-    if (purpose === "signup") {
-      if (user) throw new HttpError(409, "This email is already registered. Please log in.", "ALREADY_REGISTERED");
-      assertSignupOpen(await getConfig());
-      const { code: otp, otpToken } = createOtp(addr, "signup");
-      await sendCodeEmail(addr, otp, "signup");
-      res.json({ sent: true, otpToken, ...(config.showOtpCodes ? { testCode: otp } : {}) });
+    const google = await verifyGoogleCredential(credential, clientId);
+
+    const user = await prisma.user.findUnique({ where: { email: google.email } });
+    if (user) {
+      res.json({ token: signToken(user), user });
       return;
     }
 
-    // reset: answer the same way whether or not the account exists
-    if (!user) {
-      res.json({ sent: true, otpToken: createOtp(addr, "reset", versionOf(null)).otpToken });
-      return;
-    }
-    const { code: otp, otpToken } = createOtp(addr, "reset", versionOf(user.passwordHash));
-    await sendCodeEmail(addr, otp, "reset", user.name);
-    // test deployments without email can show the code on screen (needs test tools + SHOW_OTP_CODES=true)
-    res.json({ sent: true, otpToken, ...(config.showOtpCodes ? { testCode: otp } : {}) });
+    // a new student: sign-ups must be open, then they finish their details
+    assertSignupOpen(await getConfig());
+    const signupToken = jwt.sign(
+      { purpose: "google-signup", email: google.email, name: google.name, picture: google.picture },
+      config.otpSecret,
+      { expiresIn: SIGNUP_TTL_SECONDS, algorithm: "HS256" }
+    );
+    res.json({
+      needsProfile: true,
+      signupToken,
+      profile: { email: google.email, name: google.name, picture: google.picture },
+    });
   })
 );
 
-// ---------- POST /api/auth/signup ----------
-// body: { email, otpToken, otp, password, name, phone, regNumber, domains[] }
+// ---------- POST /api/auth/google/signup   body: { signupToken, name, phone, regNumber, domains[] } ----------
 router.post(
-  "/signup",
-  otpVerifyLimit,
+  "/google/signup",
   asyncHandler(async (req, res) => {
-    const { email: addr, password: pw, otpToken, otp, domains, ...profile } = signupSchema.parse(req.body);
-    if (!isStudentEmail(addr)) throw notStudentEmail();
-    verifyOtp(otpToken, otp, addr, "signup");
+    const { signupToken, domains, ...profile } = googleSignupSchema.parse(req.body);
+
+    let proof: { purpose?: string; email?: string; picture?: string | null };
+    try {
+      proof = jwt.verify(signupToken, config.otpSecret, { algorithms: ["HS256"] }) as typeof proof;
+    } catch {
+      throw new HttpError(400, "Your Google sign-in expired. Please sign in with Google again.", "SIGNUP_EXPIRED");
+    }
+    if (proof.purpose !== "google-signup" || !proof.email || !isStudentEmail(proof.email)) {
+      throw new HttpError(400, "Please sign in with Google again.", "SIGNUP_INVALID");
+    }
     assertSignupOpen(await getConfig());
 
-    const passwordHash = await bcrypt.hash(pw, BCRYPT_COST);
     // a duplicate email or registration number returns 409 DUPLICATE
     const user = await prisma.$transaction(async (tx) => {
-      const created = await tx.user.create({ data: { ...profile, email: addr, passwordHash } });
+      const created = await tx.user.create({ data: { ...profile, email: proof.email!, image: proof.picture ?? null } });
       await tx.application.createMany({
         data: domains.map((domain) => ({ userId: created.id, domain })),
       });
@@ -111,42 +84,6 @@ router.post(
       user,
       applications: applications.map((a) => ({ domain: a.domain, stage: a.stage })),
     });
-  })
-);
-
-// ---------- POST /api/auth/login   body: { email, password } ----------
-router.post(
-  "/login",
-  loginLimit,
-  asyncHandler(async (req, res) => {
-    const { email: addr, password: pw } = loginSchema.parse(req.body);
-    if (!isStudentEmail(addr)) throw notStudentEmail();
-
-    const user = await prisma.user.findUnique({ where: { email: addr }, omit: { passwordHash: false } });
-    const match = await bcrypt.compare(pw, user?.passwordHash ?? DUMMY_HASH);
-    if (!user || !user.passwordHash || !match) {
-      // an account made before passwords existed has no password yet: it sets one with "Forgot password"
-      throw new HttpError(401, "Wrong email or password", "INVALID_CREDENTIALS");
-    }
-    const { passwordHash: _hash, ...safe } = user;
-    res.json({ token: signToken(user), user: safe });
-  })
-);
-
-// ---------- POST /api/auth/reset-password   body: { email, otpToken, otp, password } ----------
-router.post(
-  "/reset-password",
-  otpVerifyLimit,
-  asyncHandler(async (req, res) => {
-    const { email: addr, password: pw, otpToken, otp } = resetSchema.parse(req.body);
-
-    const user = await prisma.user.findUnique({ where: { email: addr }, omit: { passwordHash: false } });
-    if (!user) throw new HttpError(400, "Invalid code", "OTP_INVALID");
-    verifyOtp(otpToken, otp, addr, "reset", versionOf(user.passwordHash));
-
-    const passwordHash = await bcrypt.hash(pw, BCRYPT_COST);
-    await prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
-    res.json({ reset: true });
   })
 );
 

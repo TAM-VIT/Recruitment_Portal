@@ -35,4 +35,5 @@ export type {
   CalendarDay,
   DaySlot,
   Booking,
+  GoogleSignInResult,
 } from "./api";
