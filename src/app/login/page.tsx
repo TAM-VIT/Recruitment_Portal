@@ -198,6 +198,23 @@ function LoginScreen() {
             textDecoration: "underline",
           }}
         >
+          SUBSCRIBER&apos;S DESK · CANDIDATE ENROLMENT
+        </div>
+        <hr className="rule-double" style={{ margin: "10px 0 0 0" }} />
+        {/* Anyone can read the newspaper before signing in */}
+        <Link
+          href="/"
+          className="font-label"
+          style={{
+            display: "inline-block",
+            marginTop: "10px",
+            fontSize: "0.72rem",
+            letterSpacing: "0.14em",
+            color: "var(--stamp)",
+            textTransform: "uppercase",
+            textDecoration: "underline",
+          }}
+        >
           Read the newspaper first &rarr;
         </Link>
       </div>
