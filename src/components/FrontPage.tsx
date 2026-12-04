@@ -434,22 +434,18 @@ export function FrontPage({ onSelectPage }: FrontPageProps) {
             >
               F
             </span>
-            or any student fascinated by where technology is heading, artificial intelligence is no longer just theory in a textbook—it is something you can build, test, and question yourself. The AI &amp; ML Club was founded on a straightforward idea: bring together people who genuinely enjoy working with intelligent systems, give them a team, and build projects that actually ship.
+            or any student curious about where technology is heading, AI is something you can build, test, and question yourself. The AI &amp; ML Club brings together people who enjoy working with intelligent systems, and builds projects that actually ship.
           </p>
 
           {/* Paragraph 2 */}
           <p style={{ margin: 0, marginBottom: "0.7cqw", textIndent: 0 }}>
-            We do not expect you to have published papers or memorized every mathematical framework before walking through our doors. What we look for is genuine interest, regular effort, and the habit of asking why things work the way they do.
+            No published papers needed. We look for genuine interest, regular effort, and the habit of asking why things work. Whether you write PyTorch models, design interfaces, or explain ideas clearly, there is a place for you here.
           </p>
 
-          {/* Paragraph 3 */}
-          <p style={{ margin: 0, marginBottom: "0.7cqw", textIndent: 0 }}>
-            Whether you write PyTorch models at midnight, design clean user interfaces, organize large campus initiatives, or write clear explanations of complex ideas, there is a dedicated space for you here. Our work spans practical applied ML, open-source tools, workshops, and hackathons throughout the academic year.
-          </p>
 
-          {/* Paragraph 4 (approved shorter version guaranteeing no overflow or stray column) */}
+          {/* Paragraph 3 (short closing line) */}
           <p style={{ margin: 0, marginBottom: 0, textIndent: 0 }}>
-            Turn the pages to review each domain, find the track that fits your strengths, fill out your dispatch sheet on Page {pageNo("coupon")}, and join the conversation at the Desk.
+            Turn the pages, find your track, fill out your dispatch sheet on Page {pageNo("coupon")}, and join us at the Desk.
           </p>
         </div>
 
