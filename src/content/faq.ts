@@ -13,7 +13,7 @@ export interface FaqSection {
   items: FaqItem[];
 }
 
-export const FAQ_CONTACT_EMAIL = "tam@vitstudent.ac.in";
+export const FAQ_CONTACT_EMAIL = "mlai@vit.ac.in";
 
 export const FAQ_SECTIONS: FaqSection[] = [
   {
@@ -28,12 +28,12 @@ export const FAQ_SECTIONS: FaqSection[] = [
         a: "No. Prior experience is not mandatory for every domain. We value curiosity, willingness to learn, consistency and enthusiasm.",
       },
       {
-        q: "Can students from non-CSE branches apply?",
-        a: "Absolutely! Students from all branches are welcome to apply.",
+        q: "Can I apply to multiple domains?",
+        a: "Yes! You are welcome to select as many domains as you are interested in. There is no limit on the number of domains you can apply for.",
       },
       {
-        q: "Can I apply to multiple domains?",
-        a: "Yes, any number of domains can be selected.",
+        q: "How many recruitment rounds are there?",
+        a: "There are two rounds in the recruitment process: Round 1 is an application form and Round 2 is a personal interview.",
       },
       {
         q: "What does Round 1 consist of?",

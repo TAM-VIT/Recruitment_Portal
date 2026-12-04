@@ -2,8 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession } from "@/lib/session";
+import { LOGO_STYLE } from "@/lib/config";
 
 export function DeskHeader() {
   const pathname = usePathname();
@@ -19,19 +21,45 @@ export function DeskHeader() {
 
   return (
     <header className="desk-masthead paper" style={{ position: "relative", zIndex: 50 }}>
+      {/* the layout of the top banner: logo at the left corner, masthead in the centre, user on the right.
+          On a narrow screen the logo and user share the first row and the masthead sits centred below. */}
+      <style>{`
+        .desk-banner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+        .desk-banner-logo { justify-self: start; }
+        .desk-banner-title { text-align: center; }
+        .desk-banner-user { justify-self: end; }
+        @media (max-width: 760px) {
+          .desk-banner { grid-template-columns: auto 1fr; }
+          .desk-banner-logo { grid-column: 1; grid-row: 1; }
+          .desk-banner-user { grid-column: 2; grid-row: 1; }
+          .desk-banner-title { grid-column: 1 / -1; grid-row: 2; }
+        }
+      `}</style>
+
       {/* Top Banner */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: "10px",
-          borderBottom: "1px solid var(--ink)",
-          paddingBottom: "8px",
-        }}
-      >
-        <div>
+      <div className="desk-banner" style={{ borderBottom: "1px solid var(--ink)", paddingBottom: "8px" }}>
+        <div className="desk-banner-logo">
+          <Link href="/?read=1" aria-label="The AI & ML Club: read the newspaper" style={{ display: "block", lineHeight: 0 }}>
+            <Image
+              src="/images/logo.png"
+              alt="The AI & ML Club logo"
+              width={135}
+              height={131}
+              priority
+              style={{
+                height: "58px",
+                width: "auto",
+                objectFit: "contain",
+                display: "block",
+                mixBlendMode: "multiply",
+                filter: LOGO_STYLE === "ink" ? "grayscale(100%) contrast(150%) brightness(95%)" : "none",
+                opacity: 0.95,
+              }}
+            />
+          </Link>
+        </div>
+
+        <div className="desk-banner-title">
           <Link href="/?read=1" style={{ textDecoration: "none", color: "var(--ink)" }}>
             <span
               className="font-masthead"
@@ -54,32 +82,32 @@ export function DeskHeader() {
           </span>
         </div>
 
-        {user ? (
-          <div style={{ textAlign: "right" }}>
-            <div className="font-label" style={{ fontSize: "0.72rem", color: "var(--ink)", fontWeight: 700 }}>
-              {user.name} ({user.regNumber})
+        <div className="desk-banner-user">
+          {user ? (
+            <div style={{ textAlign: "right" }}>
+              <div className="font-label" style={{ fontSize: "0.72rem", color: "var(--ink)", fontWeight: 700 }}>
+                {user.name} ({user.regNumber})
+              </div>
+              <div className="font-body" style={{ fontSize: "0.65rem", color: "var(--ink-soft)" }}>
+                {user.email}
+              </div>
+              <div style={{ marginTop: "4px" }}>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="btn-outline"
+                  style={{ fontSize: "0.62rem", padding: "2px 8px" }}
+                >
+                  Sign Out
+                </button>
+              </div>
             </div>
-            <div className="font-body" style={{ fontSize: "0.65rem", color: "var(--ink-soft)" }}>
-              {user.email}
-            </div>
-            <div style={{ marginTop: "4px" }}>
-              <button
-                type="button"
-                onClick={logout}
-                className="btn-outline"
-                style={{ fontSize: "0.62rem", padding: "2px 8px" }}
-              >
-                Sign Out
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div>
+          ) : (
             <Link href="/desk/login" className="btn-ink" style={{ fontSize: "0.75rem", padding: "4px 10px" }}>
               Sign In
             </Link>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Navigation bar */}

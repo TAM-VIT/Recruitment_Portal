@@ -94,9 +94,7 @@ function DispatchPageContent() {
           >
             YOUR DISPATCH
           </h1>
-          <p className="deck" style={{ fontSize: "clamp(0.75rem, 1.4vw, 0.88rem)", marginTop: "2px" }}>
-            Real-time status of your departmental applications, review stages, and interview summons.
-          </p>
+          
           <hr className="rule-double" style={{ margin: "10px 0" }} />
         </div>
 
@@ -123,9 +121,7 @@ function DispatchPageContent() {
             >
               APPLICATION DEADLINE
             </div>
-            <div className="font-body" style={{ fontSize: "0.82rem", color: "var(--ink-soft)", marginTop: "2px" }}>
-              All answers must be sealed before the ticker terminates.
-            </div>
+            
           </div>
 
           <CountdownTicker />
@@ -293,9 +289,7 @@ function DispatchPageContent() {
                       Answers are unsealed. Please complete required questions before deadline.
                     </div>
                   ) : (
-                    <div className="font-body" style={{ fontSize: "0.82rem", color: "var(--ink-soft)", marginTop: "2px" }}>
-                      Dispatch received and archived in Council registry.
-                    </div>
+                    null
                   )}
                 </div>
 
