@@ -3,7 +3,7 @@ import Link from "next/link";
 export const metadata = { title: "Privacy Policy | The TAM Times" };
 
 const UPDATED = "4 December 2026";
-const CONTACT = "tam@vitstudent.ac.in";
+const CONTACT = "mlai@vit.ac.in";
 
 const SECTIONS: { title: string; paras?: string[]; bullets?: string[] }[] = [
   {

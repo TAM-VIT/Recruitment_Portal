@@ -152,8 +152,8 @@ function LoginScreen() {
         boxSizing: "border-box",
       }}
     >
-      {/* the club logo sits at the left corner, the masthead below stays centred */}
-      <div style={{ width: "100%", maxWidth: "600px", marginBottom: "10px", lineHeight: 0 }}>
+      {/* the club logo sits in the centre, above the masthead */}
+      <div style={{ width: "100%", maxWidth: "600px", marginBottom: "10px", lineHeight: 0, textAlign: "center" }}>
         <Image
           src="/images/logo.png"
           alt="The AI & ML Club logo"
@@ -409,7 +409,7 @@ function LoginScreen() {
         <div style={{ marginTop: "16px", paddingTop: "12px", borderTop: "1px dashed var(--ink)", textAlign: "center" }}>
           <span className="font-body" style={{ fontSize: "0.7rem", color: "var(--ink-soft)" }}>
             Need help with your enrollment? Inquiries may be addressed to{" "}
-            <span style={{ textDecoration: "underline" }}>tam@vitstudent.ac.in</span>
+            <span style={{ textDecoration: "underline" }}>mlai@vit.ac.in</span>
           </span>
         </div>
       </div>
