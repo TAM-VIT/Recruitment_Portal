@@ -79,9 +79,7 @@ export function BackCoverPage({ isVisible = true }: BackCoverPageProps) {
             hyphens: "auto",
           }}
         >
-          <p style={{ margin: 0 }}>
-            The executive council hereby reminds all scholars that induction rolls operate under rigorous timelines. Candidates must establish candidate credentials, select desired disciplines, and furnish reasoned responses. Unsealed drafts are purged when the countdown concludes. Verified dispatches are immediately assigned to departmental interview panels.
-          </p>
+          
         </div>
       </div>
 

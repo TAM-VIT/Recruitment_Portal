@@ -120,7 +120,8 @@ export function FiveStepTracker({ app, cqwUnits = false }: FiveStepTrackerProps)
         alignItems: "center",
         justifyContent: "center",
         gap: gap,
-        flexWrap: "nowrap",
+        flexWrap: cqwUnits ? "nowrap" : "wrap",
+        rowGap: cqwUnits ? undefined : "6px",
         opacity: details.isRejected ? 0.45 : 1,
         filter: details.isRejected ? "grayscale(100%)" : "none",
       }}

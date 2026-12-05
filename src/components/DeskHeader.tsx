@@ -68,18 +68,7 @@ export function DeskHeader() {
               The TAM Times
             </span>
           </Link>
-          <span
-            className="font-label"
-            style={{
-              fontSize: "0.62rem",
-              letterSpacing: "0.14em",
-              color: "var(--stamp)",
-              display: "block",
-              marginTop: "2px",
-            }}
-          >
-            SUBSCRIBER&apos;S DESK · APPLICANT CORRESPONDENCE
-          </span>
+          
         </div>
 
         <div className="desk-banner-user">

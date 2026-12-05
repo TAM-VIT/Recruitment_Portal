@@ -188,15 +188,11 @@ function LoginScreen() {
         {/* Anyone can read the newspaper before signing in */}
         <Link
           href="/"
-          className="font-label"
+          className="btn-oxblood"
           style={{
-            display: "inline-block",
-            marginTop: "14px",
-            fontSize: "clamp(0.8rem, 1.6vw, 1rem)",
-            letterSpacing: "0.14em",
-            color: "var(--stamp)",
-            textTransform: "uppercase",
-            textDecoration: "underline",
+            marginTop: "18px",
+            fontSize: "clamp(0.95rem, 2vw, 1.2rem)",
+            padding: "12px 28px",
           }}
         >
           Read the newspaper first &rarr;
