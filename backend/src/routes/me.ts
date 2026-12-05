@@ -7,13 +7,14 @@ import { requireAuth, requireUser } from "../middleware/auth";
 import { profileUpdateSchema } from "../utils/validators";
 import { getConfig } from "../utils/recruitment";
 import { DOMAIN_LABELS } from "../utils/domains";
+import { visibleStage } from "../utils/stages";
 
 const router = Router();
 
-const summary = (a: Application) => ({
+const summary = (a: Application & { emails: { type: string; status: string }[] }) => ({
   domain: a.domain,
   label: DOMAIN_LABELS[a.domain],
-  stage: a.stage,
+  stage: visibleStage(a),
   submitted: !!a.submittedAt,
 });
 
@@ -30,6 +31,7 @@ router.get(
     const applications = await prisma.application.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: "asc" },
+      include: { emails: { select: { type: true, status: true } } },
     });
     res.json({ registered: true, user, applications: applications.map(summary) });
   })
@@ -79,6 +81,7 @@ router.put(
     const applications = await prisma.application.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: "asc" },
+      include: { emails: { select: { type: true, status: true } } },
     });
     res.json({ user: updated, applications: applications.map(summary) });
   })

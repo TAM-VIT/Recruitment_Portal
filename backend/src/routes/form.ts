@@ -6,6 +6,7 @@ import { requireUser } from "../middleware/auth";
 import { saveAnswerSchema, submitFormSchema } from "../utils/validators";
 import { applicationState, assertEditable, getApplication, getConfig } from "../utils/recruitment";
 import { DOMAIN_LABELS } from "../utils/domains";
+import { visibleStage } from "../utils/stages";
 
 const router = Router();
 router.use(...requireUser);
@@ -20,6 +21,7 @@ router.get(
     const applications = await prisma.application.findMany({
       where: { userId: user.id },
       orderBy: { createdAt: "asc" },
+      include: { emails: { select: { type: true, status: true } } },
     });
     const domains = applications.map((a) => a.domain);
 
@@ -60,7 +62,7 @@ router.get(
         return {
           domain: app.domain,
           label: DOMAIN_LABELS[app.domain],
-          stage: app.stage,
+          stage: visibleStage(app),
           ...applicationState(config, app),
           progress: { requiredAnswered, requiredTotal },
           subsections: subsections

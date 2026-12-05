@@ -2,7 +2,7 @@ import { Router } from "express";
 import { prisma } from "../prisma";
 import { asyncHandler } from "../middleware/error";
 import { requireUser } from "../middleware/auth";
-import { SLOT_ACCESS_STAGES, STAGES, bookingVisible, canCancelBooking } from "../utils/stages";
+import { SLOT_ACCESS_STAGES, STAGES, bookingVisible, canCancelBooking, visibleStage } from "../utils/stages";
 import { applicationState, getConfig } from "../utils/recruitment";
 import { DOMAIN_LABELS } from "../utils/domains";
 
@@ -20,6 +20,7 @@ router.get(
       where: { userId: user.id },
       orderBy: { createdAt: "asc" },
       include: {
+        emails: { select: { type: true, status: true } },
         booking: {
           include: { slot: { select: { startTime: true, endTime: true, meetingLink: true } } },
         },
@@ -30,17 +31,18 @@ router.get(
       stages: STAGES,
       formDeadline: config.formDeadline,
       applications: applications.map((app) => {
-        const index = STAGES.findIndex((s) => s.key === app.stage);
+        const stage = visibleStage(app); // result stays hidden until announced
+        const index = STAGES.findIndex((s) => s.key === stage);
         return {
           domain: app.domain,
           label: DOMAIN_LABELS[app.domain],
-          stage: app.stage,
+          stage,
           currentIndex: index === -1 ? null : index, // null if rejected
-          rejected: app.stage === "REJECTED",
+          rejected: stage === "REJECTED",
           ...applicationState(config, app),
-          canChooseSlots: SLOT_ACCESS_STAGES.includes(app.stage),
-          booking: app.booking && bookingVisible(app.stage) ? { id: app.booking.id, slot: app.booking.slot } : null,
-          canCancelBooking: !!app.booking && canCancelBooking(app.stage),
+          canChooseSlots: SLOT_ACCESS_STAGES.includes(stage),
+          booking: app.booking && bookingVisible(stage) ? { id: app.booking.id, slot: app.booking.slot } : null,
+          canCancelBooking: !!app.booking && canCancelBooking(stage),
         };
       }),
     });
